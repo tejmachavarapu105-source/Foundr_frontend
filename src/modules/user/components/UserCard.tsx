@@ -30,46 +30,44 @@ export const UserCard = memo(({ user, onPress, showFollowButton = false }: UserC
   const skill = profile.skills[0];
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => onPress(user.id)}
-      className="rounded-md border border-border bg-surface p-4 shadow-sm"
-    >
-      <View className="flex-row gap-3">
-        <UserAvatar name={profile.fullName} imageUrl={profile.avatarUrl} />
-        <View className="flex-1">
-          <View className="flex-row items-center gap-2">
-            <AppText weight="bold" size="lg" className="flex-1">
-              {profile.fullName || "Startuphouze member"}
-            </AppText>
-            {profile.openToConnect ? <View className="h-2 w-2 rounded-md bg-success" /> : null}
-          </View>
-          <AppText tone="primary" size="sm" weight="medium">
-            {profile.headline.trim() || formatRole(profile.role)}
-          </AppText>
-          <View className="mt-4 gap-1">
-            {company ? (
-              <AppText tone="muted" size="sm">
-                Company: {company}
+    <View className="rounded-md border border-border bg-surface p-4 shadow-sm">
+      <Pressable accessibilityRole="button" onPress={() => onPress(user.id)}>
+        <View className="flex-row gap-3">
+          <UserAvatar name={profile.fullName} imageUrl={profile.avatarUrl} />
+          <View className="flex-1">
+            <View className="flex-row items-center gap-2">
+              <AppText weight="bold" size="lg" className="flex-1">
+                {profile.fullName || "Startuphouze member"}
               </AppText>
-            ) : null}
-            {location ? (
-              <AppText tone="muted" size="sm">
-                Location: {location}
-              </AppText>
-            ) : null}
-          </View>
-          {skill ? (
-            <View className="mt-4 self-start rounded-md bg-primary/10 px-3 py-2">
-              <AppText tone="primary" size="sm">
-                {skill}
-              </AppText>
+              {profile.openToConnect ? <View className="h-2 w-2 rounded-md bg-success" /> : null}
             </View>
-          ) : null}
-          {showFollowButton ? <FollowButton profile={profile} compact /> : null}
+            <AppText tone="primary" size="sm" weight="medium">
+              {profile.headline.trim() || formatRole(profile.role)}
+            </AppText>
+            <View className="mt-4 gap-1">
+              {company ? (
+                <AppText tone="muted" size="sm">
+                  Company: {company}
+                </AppText>
+              ) : null}
+              {location ? (
+                <AppText tone="muted" size="sm">
+                  Location: {location}
+                </AppText>
+              ) : null}
+            </View>
+            {skill ? (
+              <View className="mt-4 self-start rounded-md bg-primary/10 px-3 py-2">
+                <AppText tone="primary" size="sm">
+                  {skill}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
         </View>
-      </View>
-    </Pressable>
+      </Pressable>
+      {showFollowButton ? <FollowButton profile={profile} compact /> : null}
+    </View>
   );
 });
 
