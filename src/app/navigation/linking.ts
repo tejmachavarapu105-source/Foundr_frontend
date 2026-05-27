@@ -17,6 +17,10 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Main: {
         screens: {
           Home: "home",
+          Messages: "messages",
+          Projects: "projects",
+          Jobs: "jobs",
+          Events: "events",
           Discover: "discover",
           Network: "network",
           Profile: "profile"
