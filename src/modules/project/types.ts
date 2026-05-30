@@ -1,3 +1,5 @@
+import { AuthProfile } from "@/modules/auth/types";
+
 export type Project = {
   id: string;
   ownerId: string;
@@ -27,6 +29,54 @@ export type Project = {
   isPublished: boolean;
   createdAt: string;
   updatedAt: string;
+};
+
+export type ProjectReview = {
+  id: string;
+  projectId: string;
+  reviewerId: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+};
+
+export type ProjectApplication = {
+  id: string;
+  projectId: string;
+  applicantId: string;
+  role: string;
+  message: string;
+  status: string;
+  respondedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type StartupMember = {
+  id: string;
+  projectId: string;
+  userId: string;
+  role: string;
+  joinedAt: string;
+  user?: AuthProfile;
+};
+
+export type StartupDetail = Project & {
+  owner: AuthProfile;
+  applications: ProjectApplication[];
+  posts: unknown[];
+  reviews: ProjectReview[];
+  members: StartupMember[];
+};
+
+export type TrendingStartup = Project & {
+  _count: {
+    applications: number;
+    members: number;
+    reviews: number;
+  };
+  baseScore: number;
+  trendingScore: number;
 };
 
 export type ProjectPayload = {
@@ -66,6 +116,11 @@ export type ProjectApplicationPayload = {
   role: string;
   message: string;
   jobId?: string;
+};
+
+export type ProjectReviewPayload = {
+  rating: number;
+  comment: string;
 };
 
 export type ProjectFilters = {

@@ -13,6 +13,8 @@ export type MainTabParamList = {
   Projects: undefined;
   Jobs: undefined;
   Events: undefined;
+  Search: undefined;
+  Admin: undefined;
   Discover: undefined;
   Network: undefined;
   Profile: undefined;

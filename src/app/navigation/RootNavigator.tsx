@@ -4,7 +4,6 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { RootStackParamList } from "@/app/navigation/types";
 import { AuthNavigator } from "@/app/navigation/AuthNavigator";
 import { MainNavigator } from "@/app/navigation/MainNavigator";
-import { linking } from "@/app/navigation/linking";
 import { Toast } from "@/components/feedback/Toast";
 import { AppScreen } from "@/components/ui/AppScreen";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -50,7 +49,7 @@ export const RootNavigator = () => {
   }
 
   return (
-    <NavigationContainer linking={linking} theme={navigationTheme}>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isAuthenticated ? (
           <Stack.Screen name="Main" component={MainNavigator} />

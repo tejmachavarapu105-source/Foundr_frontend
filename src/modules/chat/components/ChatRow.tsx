@@ -33,11 +33,11 @@ export const ChatRow = memo(({ chat, participant, onPress }: ChatRowProps) => {
       <View className="flex-row gap-3">
         <UserAvatar name={name} imageUrl={participant?.avatarUrl ?? ""} />
         <View className="flex-1">
-          <View className="flex-row gap-3">
-            <AppText weight="bold" size="lg" className="flex-1">
+          <View className="flex-row items-start gap-3">
+            <AppText weight="bold" size="lg" className="flex-1 leading-6">
               {name}
             </AppText>
-            <AppText tone="muted" size="xs">
+            <AppText tone="muted" size="xs" className="mt-1 text-right">
               {formatDate(chat.lastMessageAt)}
             </AppText>
           </View>

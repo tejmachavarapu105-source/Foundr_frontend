@@ -18,6 +18,7 @@ export const ProjectsScreen = () => {
   const colors = useThemeTokens();
   const {
     projects,
+    trendingStartups,
     totalCount,
     filters,
     isLoading,
@@ -54,7 +55,7 @@ export const ProjectsScreen = () => {
           <View className="w-full max-w-3xl self-center pt-8">
             <View className="flex-row items-center gap-3">
               <AppText size="2xl" weight="bold">
-                🚀 Projects
+                Projects
               </AppText>
             </View>
             <AppText tone="muted" className="mt-2 leading-6">
@@ -115,6 +116,26 @@ export const ProjectsScreen = () => {
             </View>
 
             <ProjectDetailPanel />
+
+            {trendingStartups.length > 0 ? (
+              <View className="mt-6">
+                <AppText weight="bold" size="lg">
+                  Trending startups
+                </AppText>
+                <FlatList
+                  data={trendingStartups}
+                  horizontal
+                  keyExtractor={(item) => item.id}
+                  renderItem={({ item }) => (
+                    <View className="mr-3 w-72">
+                      <ProjectCard project={item} onPress={(id) => void selectProject(id)} />
+                    </View>
+                  )}
+                  showsHorizontalScrollIndicator={false}
+                  className="mt-3"
+                />
+              </View>
+            ) : null}
 
             {totalCount > 0 ? (
               <AppText tone="muted" size="sm" className="mt-5">

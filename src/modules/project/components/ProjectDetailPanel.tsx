@@ -15,15 +15,23 @@ export const ProjectDetailPanel = () => {
     currentUserId,
     selectedProject,
     members,
+    reviews,
+    applications,
     isDetailLoading,
     applyingProjectId,
+    reviewingProjectId,
     detailErrorMessage,
     clearSelectedProject,
     applicationRole,
     setApplicationRole,
     applicationMessage,
     setApplicationMessage,
-    submitApplication
+    submitApplication,
+    reviewRating,
+    setReviewRating,
+    reviewComment,
+    setReviewComment,
+    submitReview
   } = useProjectDetail();
 
   if (isDetailLoading) {
@@ -49,6 +57,7 @@ export const ProjectDetailPanel = () => {
 
   const isOwner = currentUserId === selectedProject.ownerId;
   const isApplying = applyingProjectId === selectedProject.id;
+  const isReviewing = reviewingProjectId === selectedProject.id;
 
   return (
     <View className="mt-5 rounded-md border border-border bg-surface p-5 shadow-sm">
@@ -71,6 +80,33 @@ export const ProjectDetailPanel = () => {
 
       <AppText className="mt-5 leading-6">{selectedProject.description || "No description yet."}</AppText>
 
+      <View className="mt-5 flex-row gap-3">
+        <View className="flex-1 rounded-md bg-background p-3">
+          <AppText tone="muted" size="sm">
+            Applications
+          </AppText>
+          <AppText weight="bold" size="xl" className="mt-1">
+            {applications.length}
+          </AppText>
+        </View>
+        <View className="flex-1 rounded-md bg-background p-3">
+          <AppText tone="muted" size="sm">
+            Members
+          </AppText>
+          <AppText weight="bold" size="xl" className="mt-1">
+            {members.length}
+          </AppText>
+        </View>
+        <View className="flex-1 rounded-md bg-background p-3">
+          <AppText tone="muted" size="sm">
+            Reviews
+          </AppText>
+          <AppText weight="bold" size="xl" className="mt-1">
+            {reviews.length}
+          </AppText>
+        </View>
+      </View>
+
       <View className="mt-5 flex-row flex-wrap gap-2">
         {[selectedProject.projectType, selectedProject.stage, selectedProject.fundingStage, selectedProject.location]
           .filter(Boolean)
@@ -84,13 +120,20 @@ export const ProjectDetailPanel = () => {
       </View>
 
       <AppText weight="bold" className="mt-5">
+        Owner
+      </AppText>
+      <AppText tone="muted" size="sm" className="mt-2">
+        {selectedProject.owner.fullName || "Startuphouze member"} {selectedProject.owner.headline ? `| ${selectedProject.owner.headline}` : ""}
+      </AppText>
+
+      <AppText weight="bold" className="mt-5">
         Members ({members.length})
       </AppText>
       <View className="mt-2 gap-2">
         {members.length > 0 ? (
           members.map((member) => (
             <AppText key={member.id} tone="muted" size="sm">
-              {member.role.replace(/_/g, " ")} | {member.userId.slice(0, 8)}
+              {member.role.replace(/_/g, " ")} | {"user" in member && member.user?.fullName ? member.user.fullName : member.userId.slice(0, 8)}
             </AppText>
           ))
         ) : (
@@ -98,6 +141,66 @@ export const ProjectDetailPanel = () => {
             No members listed yet.
           </AppText>
         )}
+      </View>
+
+      <View className="mt-5 border-t border-border pt-5">
+        <AppText weight="bold">Reviews ({reviews.length})</AppText>
+        <View className="mt-3 gap-3">
+          {reviews.length > 0 ? (
+            reviews.slice(0, 3).map((review) => (
+              <View key={review.id} className="rounded-md bg-background p-3">
+                <AppText weight="semibold">
+                  {"★".repeat(Math.max(1, Math.min(5, review.rating)))}
+                </AppText>
+                <AppText className="mt-2 leading-5">{review.comment}</AppText>
+              </View>
+            ))
+          ) : (
+            <AppText tone="muted" size="sm">
+              No reviews yet.
+            </AppText>
+          )}
+        </View>
+
+        <AppText weight="bold" className="mt-5">
+          Add review
+        </AppText>
+        <View className="mt-3 flex-row gap-2">
+          {[1, 2, 3, 4, 5].map((rating) => {
+            const isActive = reviewRating === rating;
+            return (
+              <Pressable
+                key={rating}
+                accessibilityRole="button"
+                onPress={() => setReviewRating(rating)}
+                className={`h-10 w-10 items-center justify-center rounded-md border ${
+                  isActive ? "border-primary bg-primary" : "border-border bg-background"
+                }`}
+              >
+                <AppText tone={isActive ? "onPrimary" : "muted"} weight="bold">
+                  {rating}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+        <TextInput
+          value={reviewComment}
+          onChangeText={setReviewComment}
+          placeholder="Share your review..."
+          placeholderTextColor={colors.muted}
+          selectionColor={colors.primary}
+          multiline
+          textAlignVertical="top"
+          className="mt-3 min-h-20 rounded-md border border-border bg-background px-4 py-3 text-base text-text"
+        />
+        <AppButton
+          label="Post review"
+          loading={isReviewing}
+          disabled={!reviewComment.trim()}
+          onPress={() => void submitReview()}
+          className="mt-3"
+        />
       </View>
 
       {!isOwner ? (

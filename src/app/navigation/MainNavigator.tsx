@@ -5,11 +5,13 @@ import { HomeScreen } from "@/app/screens/HomeScreen";
 import { PlaceholderTabScreen } from "@/app/screens/PlaceholderTabScreen";
 import { AppText } from "@/components/ui/AppText";
 import { useThemeTokens } from "@/hooks/useThemeTokens";
+import { AdminScreen } from "@/modules/admin/screens/AdminScreen";
+import { ChatsScreen } from "@/modules/chat/screens/ChatsScreen";
+import { ProfileScreen } from "@/modules/profile/screens/ProfileScreen";
+import { ProjectsScreen } from "@/modules/project/screens/ProjectsScreen";
+import { SearchScreen } from "@/modules/search/screens/SearchScreen";
 import { DiscoverScreen } from "@/modules/user/screens/DiscoverScreen";
 import { NetworkScreen } from "@/modules/user/screens/NetworkScreen";
-import { ProfileScreen } from "@/modules/profile/screens/ProfileScreen";
-import { ChatsScreen } from "@/modules/chat/screens/ChatsScreen";
-import { ProjectsScreen } from "@/modules/project/screens/ProjectsScreen";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -49,16 +51,14 @@ export const MainNavigator = () => {
         }
       }}
     >
-      <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Feed", tabBarIcon: tabIcon("⌂") }} />
-      <Tab.Screen name="Messages" component={ChatsScreen} options={{ tabBarIcon: tabIcon("□") }} />
-      <Tab.Screen name="Projects" component={ProjectsScreen} options={{ tabBarIcon: tabIcon("🚀") }} />
-      <Tab.Screen name="Jobs" component={JobsScreen} options={{ tabBarIcon: tabIcon("▣") }} />
-      <Tab.Screen name="Events" component={EventsScreen} options={{ tabBarIcon: tabIcon("□") }} />
-      <Tab.Screen
-        name="Discover"
-        component={DiscoverScreen}
-        options={{ tabBarButton: () => null }}
-      />
+      <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Feed", tabBarIcon: tabIcon("F") }} />
+      <Tab.Screen name="Messages" component={ChatsScreen} options={{ tabBarIcon: tabIcon("M") }} />
+      <Tab.Screen name="Projects" component={ProjectsScreen} options={{ tabBarIcon: tabIcon("P") }} />
+      <Tab.Screen name="Jobs" component={JobsScreen} options={{ tabBarIcon: tabIcon("J") }} />
+      <Tab.Screen name="Events" component={EventsScreen} options={{ tabBarIcon: tabIcon("E") }} />
+      <Tab.Screen name="Search" component={SearchScreen} options={{ tabBarButton: () => null }} />
+      <Tab.Screen name="Admin" component={AdminScreen} options={{ tabBarButton: () => null }} />
+      <Tab.Screen name="Discover" component={DiscoverScreen} options={{ tabBarButton: () => null }} />
       <Tab.Screen name="Network" component={NetworkScreen} options={{ tabBarButton: () => null }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarButton: () => null }} />
     </Tab.Navigator>

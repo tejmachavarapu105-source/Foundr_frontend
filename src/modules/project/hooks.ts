@@ -64,6 +64,8 @@ export const useProjects = () => {
   const loadProjects = useProjectStore((state) => state.loadProjects);
   const refreshProjects = useProjectStore((state) => state.refreshProjects);
   const loadStartups = useProjectStore((state) => state.loadStartups);
+  const loadTrendingStartups = useProjectStore((state) => state.loadTrendingStartups);
+  const trendingStartups = useProjectStore((state) => state.trendingStartups);
   const setQuery = useProjectStore((state) => state.setQuery);
   const setStage = useProjectStore((state) => state.setStage);
   const setProjectType = useProjectStore((state) => state.setProjectType);
@@ -72,8 +74,9 @@ export const useProjects = () => {
     if (projects.length === 0 && !isLoading) {
       void loadProjects();
       void loadStartups();
+      void loadTrendingStartups();
     }
-  }, [isLoading, loadProjects, loadStartups, projects.length]);
+  }, [isLoading, loadProjects, loadStartups, loadTrendingStartups, projects.length]);
 
   const filteredProjects = useMemo(
     () =>
@@ -105,6 +108,7 @@ export const useProjects = () => {
 
   return {
     projects: filteredProjects,
+    trendingStartups,
     totalCount: filteredProjects.length,
     filters,
     isLoading,
@@ -165,14 +169,20 @@ export const useProjectDetail = () => {
   const membersByProjectId = useProjectStore((state) => state.membersByProjectId);
   const isDetailLoading = useProjectStore((state) => state.isDetailLoading);
   const applyingProjectId = useProjectStore((state) => state.applyingProjectId);
+  const reviewingProjectId = useProjectStore((state) => state.reviewingProjectId);
   const detailErrorMessage = useProjectStore((state) => state.detailErrorMessage);
   const selectProject = useProjectStore((state) => state.selectProject);
   const clearSelectedProject = useProjectStore((state) => state.clearSelectedProject);
   const applyToProject = useProjectStore((state) => state.applyToProject);
+  const createReview = useProjectStore((state) => state.createReview);
   const [applicationRole, setApplicationRole] = useState("co_founder");
   const [applicationMessage, setApplicationMessage] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
 
-  const members = selectedProject ? membersByProjectId[selectedProject.id] ?? [] : [];
+  const members = selectedProject ? selectedProject.members ?? membersByProjectId[selectedProject.id] ?? [] : [];
+  const reviews = selectedProject?.reviews ?? [];
+  const applications = selectedProject?.applications ?? [];
 
   const submitApplication = useCallback(async () => {
     if (!selectedProject || !applicationMessage.trim()) {
@@ -191,12 +201,33 @@ export const useProjectDetail = () => {
     return didSucceed;
   }, [applicationMessage, applicationRole, applyToProject, selectedProject]);
 
+  const submitReview = useCallback(async () => {
+    if (!selectedProject || !reviewComment.trim()) {
+      return false;
+    }
+
+    const didSucceed = await createReview(selectedProject.id, {
+      rating: reviewRating,
+      comment: reviewComment.trim()
+    });
+
+    if (didSucceed) {
+      setReviewComment("");
+      setReviewRating(5);
+    }
+
+    return didSucceed;
+  }, [createReview, reviewComment, reviewRating, selectedProject]);
+
   return {
     currentUserId,
     selectedProject,
     members,
+    reviews,
+    applications,
     isDetailLoading,
     applyingProjectId,
+    reviewingProjectId,
     detailErrorMessage,
     selectProject,
     clearSelectedProject,
@@ -204,6 +235,11 @@ export const useProjectDetail = () => {
     setApplicationRole,
     applicationMessage,
     setApplicationMessage,
-    submitApplication
+    submitApplication,
+    reviewRating,
+    setReviewRating,
+    reviewComment,
+    setReviewComment,
+    submitReview
   };
 };

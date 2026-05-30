@@ -21,6 +21,8 @@ export const linking: LinkingOptions<RootStackParamList> = {
           Projects: "projects",
           Jobs: "jobs",
           Events: "events",
+          Search: "search",
+          Admin: "admin",
           Discover: "discover",
           Network: "network",
           Profile: "profile"

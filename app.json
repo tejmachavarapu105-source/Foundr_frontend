@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "Startuphouze",
+    "newArchEnabled": true,
     "slug": "startuphouze",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -23,7 +24,9 @@
       "bundler": "metro"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-asset",
+      "expo-font"
     ]
   }
 }

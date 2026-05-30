@@ -1,14 +1,24 @@
 import { create } from "zustand";
 
 import { projectApi } from "@/modules/project/api";
-import { Project, ProjectApplicationPayload, ProjectFilters, ProjectMember, ProjectPayload } from "@/modules/project/types";
+import {
+  Project,
+  ProjectApplicationPayload,
+  ProjectFilters,
+  ProjectMember,
+  ProjectPayload,
+  ProjectReviewPayload,
+  StartupDetail,
+  TrendingStartup
+} from "@/modules/project/types";
 import { useToastStore } from "@/store/toastStore";
 import { toAppError } from "@/utils/errors";
 
 type ProjectState = {
   projects: Project[];
   startups: Project[];
-  selectedProject: Project | null;
+  trendingStartups: TrendingStartup[];
+  selectedProject: StartupDetail | null;
   membersByProjectId: Record<string, ProjectMember[]>;
   filters: ProjectFilters;
   isLoading: boolean;
@@ -16,17 +26,20 @@ type ProjectState = {
   isSubmitting: boolean;
   isDetailLoading: boolean;
   applyingProjectId: string | null;
+  reviewingProjectId: string | null;
   errorMessage: string | null;
   detailErrorMessage: string | null;
   loadProjects: () => Promise<void>;
   refreshProjects: () => Promise<void>;
   loadStartups: () => Promise<void>;
+  loadTrendingStartups: () => Promise<void>;
   selectProject: (id: string) => Promise<void>;
   clearSelectedProject: () => void;
   createProject: (payload: ProjectPayload) => Promise<boolean>;
   updateProject: (id: string, payload: ProjectPayload) => Promise<boolean>;
   loadMembers: (id: string) => Promise<void>;
   applyToProject: (id: string, payload: ProjectApplicationPayload) => Promise<boolean>;
+  createReview: (id: string, payload: ProjectReviewPayload) => Promise<boolean>;
   setQuery: (query: string) => void;
   setStage: (stage: string) => void;
   setProjectType: (projectType: string) => void;
@@ -38,6 +51,7 @@ const sortProjects = (projects: Project[]) =>
 export const useProjectStore = create<ProjectState>((set) => ({
   projects: [],
   startups: [],
+  trendingStartups: [],
   selectedProject: null,
   membersByProjectId: {},
   filters: { query: "", stage: "all", projectType: "all" },
@@ -46,6 +60,7 @@ export const useProjectStore = create<ProjectState>((set) => ({
   isSubmitting: false,
   isDetailLoading: false,
   applyingProjectId: null,
+  reviewingProjectId: null,
   errorMessage: null,
   detailErrorMessage: null,
   loadProjects: async () => {
@@ -78,15 +93,22 @@ export const useProjectStore = create<ProjectState>((set) => ({
       set({ startups: [] });
     }
   },
+  loadTrendingStartups: async () => {
+    try {
+      const trendingStartups = await projectApi.getTrendingStartups();
+      set({ trendingStartups });
+    } catch {
+      set({ trendingStartups: [] });
+    }
+  },
   selectProject: async (id) => {
     set({ isDetailLoading: true, detailErrorMessage: null });
 
     try {
-      const selectedProject = await projectApi.getProjectById(id);
-      const members = await projectApi.getMembers(id);
+      const selectedProject = await projectApi.getStartupById(id);
       set((state) => ({
         selectedProject,
-        membersByProjectId: { ...state.membersByProjectId, [id]: members },
+        membersByProjectId: { ...state.membersByProjectId, [id]: selectedProject.members },
         isDetailLoading: false
       }));
     } catch (error) {
@@ -117,7 +139,7 @@ export const useProjectStore = create<ProjectState>((set) => ({
       const project = await projectApi.updateProject(id, payload);
       set((state) => ({
         projects: sortProjects(state.projects.map((item) => (item.id === id ? project : item))),
-        selectedProject: state.selectedProject?.id === id ? project : state.selectedProject,
+        selectedProject: state.selectedProject?.id === id ? { ...state.selectedProject, ...project } : state.selectedProject,
         isSubmitting: false
       }));
       useToastStore.getState().show({ type: "success", title: "Project updated" });
@@ -149,6 +171,30 @@ export const useProjectStore = create<ProjectState>((set) => ({
       const appError = toAppError(error);
       set({ applyingProjectId: null, errorMessage: appError.message });
       useToastStore.getState().show({ type: "error", title: "Application failed", message: appError.message });
+      return false;
+    }
+  },
+  createReview: async (id, payload) => {
+    set({ reviewingProjectId: id, errorMessage: null });
+
+    try {
+      const review = await projectApi.createReview(id, payload);
+      set((state) => ({
+        selectedProject:
+          state.selectedProject?.id === id
+            ? {
+                ...state.selectedProject,
+                reviews: [review, ...state.selectedProject.reviews]
+              }
+            : state.selectedProject,
+        reviewingProjectId: null
+      }));
+      useToastStore.getState().show({ type: "success", title: "Review posted" });
+      return true;
+    } catch (error) {
+      const appError = toAppError(error);
+      set({ reviewingProjectId: null, errorMessage: appError.message });
+      useToastStore.getState().show({ type: "error", title: "Review failed", message: appError.message });
       return false;
     }
   },

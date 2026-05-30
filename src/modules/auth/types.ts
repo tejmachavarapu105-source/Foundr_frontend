@@ -2,6 +2,7 @@ export type AuthUser = {
   id: string;
   email: string;
   fullName: string;
+  role?: string;
   profile: AuthProfile;
 };
 
@@ -46,6 +47,7 @@ export type AuthTokenResponse = {
 export type AuthMeResponse = {
   id: string;
   email: string;
+  role?: string;
   profile: AuthProfile;
 };
 

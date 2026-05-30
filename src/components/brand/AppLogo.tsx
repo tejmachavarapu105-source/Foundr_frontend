@@ -11,7 +11,7 @@ export const AppLogo = ({ compact = false }: AppLogoProps) => (
   <View className="flex-row items-center gap-3">
     <View className="h-12 w-12 items-center justify-center rounded-md bg-primary shadow-sm">
       <AppText tone="onPrimary" weight="bold" size="lg">
-        ✨
+        S
       </AppText>
     </View>
     {!compact ? (

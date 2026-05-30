@@ -1,5 +1,14 @@
 import { apiClient } from "@/services/api/client";
-import { Project, ProjectApplicationPayload, ProjectMember, ProjectPayload } from "@/modules/project/types";
+import {
+  Project,
+  ProjectApplicationPayload,
+  ProjectMember,
+  ProjectPayload,
+  ProjectReview,
+  ProjectReviewPayload,
+  StartupDetail,
+  TrendingStartup
+} from "@/modules/project/types";
 
 export const projectApi = {
   getProjects: async () => {
@@ -9,6 +18,16 @@ export const projectApi = {
   getStartups: async (page = 1, limit = 20) => {
     const response = await apiClient.get<Project[]>("/startups", {
       params: { page, limit }
+    });
+    return response.data;
+  },
+  getStartupById: async (id: string) => {
+    const response = await apiClient.get<StartupDetail>(`/startups/${id}`);
+    return response.data;
+  },
+  getTrendingStartups: async (limit = 10) => {
+    const response = await apiClient.get<TrendingStartup[]>("/startups/trending", {
+      params: { startups: "trending", limit }
     });
     return response.data;
   },
@@ -30,6 +49,10 @@ export const projectApi = {
   },
   applyToProject: async (id: string, payload: ProjectApplicationPayload) => {
     const response = await apiClient.post<string>(`/projects/${id}/applications`, payload);
+    return response.data;
+  },
+  createReview: async (id: string, payload: ProjectReviewPayload) => {
+    const response = await apiClient.post<ProjectReview>(`/startups/${id}/reviews`, payload);
     return response.data;
   }
 };

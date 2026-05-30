@@ -87,7 +87,7 @@ export const MessageThread = ({ conversationId }: MessageThreadProps) => {
         <EmptyState title="No messages yet" message="Send the first message to start the conversation." />
       )}
 
-      <View className="mt-4 gap-3 border-t border-border pt-4">
+      <View className="mt-4 flex-row items-end gap-3 border-t border-border pt-4">
         <TextInput
           value={draft}
           onChangeText={setDraft}
@@ -96,9 +96,9 @@ export const MessageThread = ({ conversationId }: MessageThreadProps) => {
           selectionColor={colors.primary}
           multiline
           textAlignVertical="top"
-          className="min-h-16 rounded-md border border-border bg-surface px-4 py-3 text-base text-text"
+          className="min-h-14 flex-1 rounded-md border border-border bg-surface px-4 py-3 text-base text-text"
         />
-        <AppButton label="Send message" loading={isSending} disabled={!draft.trim()} onPress={() => void submit()} />
+        <AppButton label="Send" loading={isSending} disabled={!draft.trim()} onPress={() => void submit()} className="h-14 px-5" />
       </View>
     </View>
   );

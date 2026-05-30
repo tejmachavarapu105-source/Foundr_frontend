@@ -64,7 +64,7 @@ export const ChatsScreen = () => {
         ListHeaderComponent={
           <View className="w-full max-w-3xl self-center pt-6">
             <AppText size="2xl" weight="bold">
-              □ Messages
+              Messages
             </AppText>
             <AppText tone="muted" className="mt-2 leading-6">
               Start and manage Startuphouze conversations with founders, engineers, mentors and investors.
